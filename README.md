@@ -4,7 +4,7 @@ A production-ready full-stack **AI-Powered Live Sports Tracker** built with **Ne
 
 ---
 
-## Architecture Overview
+## Architecture Overview:
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ flowchart LR
 
 ---
 
-## Folder Structure
+## Folder Structure:
 
 ```text
 ├── docker-compose.yml              # MySQL 8.4 service
@@ -58,7 +58,7 @@ flowchart LR
 
 ---
 
-## Quick Start
+## Quick Start:
 
 ### 1. Configure Environment
 ```bash
@@ -94,28 +94,7 @@ npm run build
 
 ---
 
-## Hosting & Production Deployment
-
-You can host this app for free or low cost on **Vercel** + a managed **MySQL** database (**Aiven**, **Railway**, **PlanetScale**, or **TiDB Serverless**):
-
-1. Push this repository to GitHub.
-2. Create a managed MySQL database and copy its `DATABASE_URL` (`mysql://USER:PASS@HOST:PORT/DB`).
-3. Import the repo into **Vercel** and configure environment variables:
-   - `DATABASE_URL`: your hosted MySQL connection string
-   - `AUTH_SECRET`: a strong 32+ character random string (`openssl rand -base64 32`)
-   - `AUTH_URL`: your live site URL (e.g. `https://your-app.vercel.app`)
-   - `SPORTS_PROVIDER`: `espn`
-   - `CRON_SECRET`: random secret for `/api/cron/digest`
-   - Optional: `GOOGLE_API_KEY` or `OPENAI_API_KEY` for cloud LLM reasoning, and `AUTH_GOOGLE_ID` / `AUTH_GITHUB_ID` for OAuth.
-4. Push the Prisma schema to your hosted MySQL database once:
-   ```bash
-   npx prisma db push
-   ```
-5. Verify deployment health at `GET /api/health`.
-
----
-
-## Autonomous AI Agents
+## Autonomous AI Agents:
 
 1. **Scout & Match Analyst Agent (`/api/agents/scout`)**: LangGraph `StateGraph` with tool calling (`getTeamForm`, `getHeadToHead`, `getPlayerStats`, `getInjuries`) generating Pre-Match Tactical Briefings persisted to `AgentReport`.
 2. **Live Commentary & Momentum Agent (`/api/agents/commentary` & SSE hook)**: Detects red cards, scoring runs, goals, and comebacks in real time, pushing tactical commentary via SSE and logging `AlertLog` entries.
