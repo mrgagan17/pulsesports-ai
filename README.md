@@ -117,21 +117,4 @@ npm run build
 
 ---
 
-## Hosting & Production Deployment
-
-Host on **Vercel** + a managed **MySQL** database (**Aiven**, **Railway**, or **TiDB Serverless**):
-
-1. Push this repository to GitHub.
-2. Create a managed MySQL database and copy its `DATABASE_URL` (`mysql://USER:PASS@HOST:PORT/DB`).
-3. Import the repository into **Vercel** and set these Environment Variables:
-   - `DATABASE_URL`: your hosted MySQL connection string
-   - `AUTH_SECRET`: a strong 32+ character random string (`openssl rand -base64 32`)
-   - `AUTH_URL`: your live URL (e.g. `https://your-app.vercel.app`)
-   - `SPORTS_PROVIDER`: `espn`
-   - `CRON_SECRET`: strong random secret for `/api/cron/digest`
-   - Optional: `GOOGLE_API_KEY` or `OPENAI_API_KEY` for cloud LLM reasoning, and `AUTH_GOOGLE_ID` / `AUTH_GITHUB_ID` for OAuth login.
-4. Push the Prisma schema to your hosted MySQL database once:
-   ```bash
-   npx prisma db push
-   ```
 5. Verify deployment health at `GET /api/health`.
