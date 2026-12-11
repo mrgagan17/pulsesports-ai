@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum AgentType {
+  SCOUT_PREGAME
+  LIVE_MOMENTUM
+  QUERY_INSIGHT
+  GAMEDAY_DIGEST
+}
+
+enum AlertType {
+  KICKOFF_REMINDER
+  SCORE_CHANGE
+  MOMENTUM_SHIFT
+  UPSET_ALERT
+  FULLTIME_SUMMARY
+  GAMEDAY_DIGEST
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?   @db.Text
+  passwordHash  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  favoriteTeams   FavoriteTeam[]
+  favoritePlayers FavoritePlayer[]
+  savedMatches    SavedMatch[]
+  agentReports    AgentReport[]
+  alertLogs       AlertLog[]
+  alertPreference AlertPreference?
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model FavoriteTeam {
+  id        String   @id @default(cuid())
+  userId    String
+  teamId    String
+  teamName  String
+  shortName String?
+  sport     String
+  league    String
+  badgeUrl  String?  @db.Text
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId, league])
+  @@index([userId])
+}
+
+model FavoritePlayer {
+  id         String   @id @default(cuid())
+  userId     String
+  playerId   String
+  playerName String
+  teamName   String
+  sport      String
+  league     String
+  position   String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, playerId])
+  @@index([userId])
+}
+
+model SavedMatch {
+  id            String   @id @default(cuid())
+  userId        String
+  matchId       String
+  sport         String
+  league        String
+  homeTeam      String
+  awayTeam      String
+  kickoffAt     DateTime
+  notifyKickoff Boolean  @default(true)
+  notifyScore   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@index([userId])
+}
+
+model CachedFixture {
+  id        String   @id @default(cuid())
+  cacheKey  String   @unique
+  kind      String   // "scoreboard" | "match" | "standings" | "players"
+  sport     String
+  league    String
+  matchId   String?
+  status    String?
+  provider  String
+  payload   Json
+  fetchedAt DateTime @default(now())
+  expiresAt DateTime
+  hitCount  Int      @default(0)
+
+  @@index([expiresAt])
+  @@index([matchId])
+  @@index([sport, league])
+}
+
+model AgentReport {
+  id              String    @id @default(cuid())
+  userId          String?
+  matchId         String?
+  agentType       AgentType
+  title           String
+  summary         String    @db.Text
+  contentMarkdown String    @db.LongText
+  structuredData  Json?
+  modelUsed       String
+  createdAt       DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([matchId, agentType])
+  @@index([userId, agentType])
+  @@index([createdAt])
+}
+
+model AlertPreference {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  kickoffReminders Boolean  @default(true)
+  scoreChanges     Boolean  @default(true)
+  upsetAlerts      Boolean  @default(true)
+  fulltimeSummary  Boolean  @default(true)
+  digestTimeUtc    String   @default("07:30")
+  inAppEnabled     Boolean  @default(true)
+  emailEnabled     Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AlertLog {
+  id        String    @id @default(cuid())
+  userId    String
+  matchId   String?
+  alertType AlertType
+  title     String
+  message   String    @db.Text
+  metadata  Json?
+  read      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([createdAt])
+}

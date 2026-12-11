@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: sportsai-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: sportsai
+      MYSQL_USER: sportsai
+      MYSQL_PASSWORD: sportsai_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - sportsai_mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "sportsai", "-psportsai_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  sportsai_mysqldata:
