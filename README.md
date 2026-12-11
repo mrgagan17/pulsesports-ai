@@ -116,5 +116,3 @@ npm run build
 4. **Autonomous Game-Day Digest Agent (`/api/cron/digest`)**: Secured by `Authorization: Bearer <CRON_SECRET>`, checks favorite teams each morning, calculates standings stakes, and stores briefings in MySQL.
 
 ---
-
-5. Verify deployment health at `GET /api/health`.
